@@ -1,3 +1,7 @@
+## [1.5.1] - 2026-12-01
+
+- Bound predeployment topology retrieval and cached API/migrator build; measure deployment SLO including queue. Retain explicit target/branch approval, existing PostgreSQL isolation, schema migration, encryption, Gateway readiness and anonymous-denial checks. Reviewed manual release approvals remain unchanged.
+
 ## [1.5.0] - 2026-11-14 (API Manager discovery)
 
 - MINOR: inventario administrativo de rutas HTTP de Dynamics Connector, protegido por JWT y alcance integrations.thirdparty.manage, sin alterar OAuth ni operaciones Dataverse.

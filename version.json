@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "ecosystem": "Dhole",
   "component": "DholeDynamicsConnectorService",
-  "version": "1.4.1",
-  "ecosystemVersion": "1.43.6",
-  "releaseId": "DH-20261112-DYNAMICS-QUO-613-619-118",
-  "businessReleaseId": "DH-20261112-DYNAMICS-QUO-613-619-118",
-  "releaseStatus": "candidate-ci-and-staging-pending"
+  "version": "1.5.3",
+  "ecosystemVersion": "1.162.5",
+  "releaseId": "DH-20261201-DEPLOY-OPTIMIZATION-MASTER",
+  "businessReleaseId": "DH-20261201-DEPLOY-OPTIMIZATION-MASTER",
+  "releaseStatus": "master-candidate-ci-staging-pending"
 }

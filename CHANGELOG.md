@@ -1,3 +1,7 @@
+## [1.5.3] - 2026-12-01
+
+- Selectively backport environment-specific runners, exclusive host lease and full workflow SLO telemetry. Preserve the master confirmation, CRUD authorization, database isolation, migrations and Gateway readiness gates.
+
 # Changelog
 
 ## [1.4.1] - 2026-11-12

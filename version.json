@@ -3,7 +3,7 @@
   "ecosystem": "Dhole",
   "component": "DholeDynamicsConnectorService",
   "version": "1.5.1",
-  "ecosystemVersion": "1.159.1",
+  "ecosystemVersion": "1.160.1",
   "releaseId": "DH-20261201-DEPLOYMENT-SLO",
   "releaseStatus": "candidate-ci-staging-pending",
   "businessReleaseId": "DH-20261201-DEPLOYMENT-SLO"

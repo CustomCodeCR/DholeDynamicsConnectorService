@@ -17,6 +17,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: dynamics-existing-postgres-${{ github.event_name == 'push' && (github.ref_name == 'master' && 'production' || 'staging') || inputs.target }}
@@ -26,6 +27,8 @@ jobs:
   deploy:
     runs-on: [self-hosted, linux, x64, dhole]
     steps:
+      - name: Record deploy start
+        run: echo "DHOLE_DEPLOY_STARTED=$(date +%s)" >> "$GITHUB_ENV"
       - name: Validate target, branch and explicit production approval
         shell: bash
         env:
@@ -62,6 +65,7 @@ jobs:
           persist-credentials: false
 
       - name: Load environment-matched DholeSystem topology
+        timeout-minutes: 1
         shell: bash
         env:
           TARGET: ${{ github.event_name == 'push' && (github.ref_name == 'master' && 'production' || 'staging') || inputs.target }}
@@ -149,6 +153,7 @@ jobs:
           fi
 
       - name: Build API and migrator for the selected environment
+        timeout-minutes: 3
         shell: bash
         run: |
           set -euo pipefail
@@ -257,3 +262,24 @@ jobs:
             http://api-gateway:8080/api/dynamics-connector/quotes/00000000-0000-0000-0000-000000000001)"
           [[ "$machine" == 401 ]] || { echo "Anonymous M2M was not denied: HTTP $machine" >&2; exit 1; }
           echo "Dhole Gateway Dynamics routing and anonymous access protections validated."
+
+      - name: Record 300 second deployment SLO
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_RESULT: ${{ job.status }}
+        shell: bash
+        run: |
+          set -eu
+          now=$(date +%s)
+          created=$(curl -fsS --max-time 5 -H "Authorization: Bearer $GH_TOKEN" "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" | python3 -c 'import json,sys; print(json.load(sys.stdin)["created_at"])' 2>/dev/null || true)
+          if [[ -n "$created" ]]; then
+            elapsed=$((now - $(date -d "$created" +%s)))
+            scope="workflow (includes queue)"
+          else
+            elapsed=$((now - ${DHOLE_DEPLOY_STARTED:-$now}))
+            scope="job only (workflow timestamp unavailable)"
+          fi
+          printf '### Deployment SLO\n- Result: %s\n- Elapsed: %ss (%s)\n- Target: <300s\n' "$JOB_RESULT" "$elapsed" "$scope" >> "$GITHUB_STEP_SUMMARY"
+          if (( elapsed >= 300 )); then echo "::warning::Deployment SLO exceeded: ${elapsed}s"; fi

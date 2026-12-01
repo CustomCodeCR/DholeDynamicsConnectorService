@@ -1,3 +1,7 @@
+## [1.5.2] - 2026-12-01
+
+- Route staging and production jobs to dedicated runner labels; coordinate host deployment leases and remove per-deploy image pruning. Preserve existing authorization, migration and readiness checks.
+
 ## [1.5.1] - 2026-12-01
 
 - Bound predeployment topology retrieval and cached API/migrator build; measure deployment SLO including queue. Retain explicit target/branch approval, existing PostgreSQL isolation, schema migration, encryption, Gateway readiness and anonymous-denial checks. Reviewed manual release approvals remain unchanged.

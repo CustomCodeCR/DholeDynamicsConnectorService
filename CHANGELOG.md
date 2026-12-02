@@ -1,3 +1,7 @@
+## [1.6.0] - 2026-12-02
+
+- Opt-in analytics connection reconciliation hints for newly persisted delta sync changes; existing transactional job outbox and isolated Redis stream. No raw Dataverse records or company inference. Pending job outbox protects completed jobs from ordinary purge. Owner-authorized feed inventory, historical import and CI/staging remain pending.
+
 ## [1.5.2] - 2026-12-01
 
 - Route staging and production jobs to dedicated runner labels; coordinate host deployment leases and remove per-deploy image pruning. Preserve existing authorization, migration and readiness checks.

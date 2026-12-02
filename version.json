@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "ecosystem": "Dhole",
   "component": "DholeDynamicsConnectorService",
-  "version": "1.5.2",
-  "ecosystemVersion": "1.162.2",
-  "releaseId": "DH-20261201-DEPLOY-RUNNER-POOL",
+  "version": "1.6.0",
+  "ecosystemVersion": "1.177.0",
+  "releaseId": "DH-20261201-ANALYTICS-CROSS-DOMAIN",
   "releaseStatus": "candidate-ci-staging-pending",
-  "businessReleaseId": "DH-20261201-DEPLOY-RUNNER-POOL"
+  "businessReleaseId": "DH-20261201-ANALYTICS-CROSS-DOMAIN"
 }

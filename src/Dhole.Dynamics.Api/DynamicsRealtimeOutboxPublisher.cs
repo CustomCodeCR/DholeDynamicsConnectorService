@@ -61,10 +61,11 @@ public sealed class DynamicsRealtimeOutboxPublisher(
             foreach (var (eventId, json) in pending)
             {
                 ct.ThrowIfCancellationRequested();
-                await redis.StreamAddAsync(DynamicsRealtimeJobEvent.Stream, new[]
+                var analytics = DynamicsAnalyticsChange.IsAnalyticsPayload(json);
+                await redis.StreamAddAsync(analytics ? DynamicsAnalyticsChange.Stream : DynamicsRealtimeJobEvent.Stream, new[]
                 {
                     new NameValueEntry("event_id", eventId.ToString("D")),
-                    new NameValueEntry("message_type", DynamicsRealtimeJobEvent.EventType),
+                    new NameValueEntry("message_type", analytics ? DynamicsAnalyticsChange.EventName : DynamicsRealtimeJobEvent.EventType),
                     new NameValueEntry("payload_json", json)
                 });
                 await using var done = new NpgsqlCommand("""

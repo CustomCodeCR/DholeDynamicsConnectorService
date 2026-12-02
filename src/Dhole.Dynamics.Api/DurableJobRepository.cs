@@ -309,6 +309,7 @@ public sealed class DurableJobRepository(NpgsqlDataSource data, IConfiguration? 
         owned.Parameters.AddWithValue("next",(object?)page.NextLink??DBNull.Value);
         if(await owned.ExecuteScalarAsync(ct) is null)throw new ReadRejected(409,"job_lease_lost");
 
+        var insertedChanges = 0;
         foreach(var item in page.Changes)
         {
             if(item.RecordId==Guid.Empty || item.ChangeHash.Length!=64 ||
@@ -324,8 +325,10 @@ public sealed class DurableJobRepository(NpgsqlDataSource data, IConfiguration? 
             ev.Parameters.AddWithValue("id",item.RecordId);
             ev.Parameters.AddWithValue("hash",item.ChangeHash);
             ev.Parameters.AddWithValue("action",item.Action);
-            await ev.ExecuteNonQueryAsync(ct);
+            insertedChanges += await ev.ExecuteNonQueryAsync(ct);
         }
+        if(insertedChanges > 0 && DynamicsAnalyticsChange.IsEnabled(realtimeFlags))
+            await DynamicsAnalyticsChange.AppendAsync(db,tx,claim.Id,claim.ConnectionId,ct);
         await using var update=new NpgsqlCommand("""
             INSERT INTO dynamics.sync_checkpoints
               (connection_id,entity_name,mode,next_link,delta_link,watermark_utc,scan_started_at,
@@ -666,7 +669,9 @@ public sealed class DurableJobRepository(NpgsqlDataSource data, IConfiguration? 
                 now()-make_interval(days=>(SELECT change_days FROM dynamics.operational_retention WHERE id=1));
             DELETE FROM dynamics.job_alerts WHERE acknowledged_at IS NOT NULL AND acknowledged_at<
                 now()-make_interval(days=>(SELECT job_days FROM dynamics.operational_retention WHERE id=1));
-            DELETE FROM dynamics.job_queue WHERE status='completed' AND finished_at<
+            DELETE FROM dynamics.job_queue AS j WHERE status='completed'
+                AND NOT EXISTS (SELECT 1 FROM dynamics.realtime_job_outbox o WHERE o.job_id=j.id AND o.status='pending')
+                AND finished_at<
                 now()-make_interval(days=>(SELECT job_days FROM dynamics.operational_retention WHERE id=1));
             """,db,tx);
         await cmd.ExecuteNonQueryAsync(ct);

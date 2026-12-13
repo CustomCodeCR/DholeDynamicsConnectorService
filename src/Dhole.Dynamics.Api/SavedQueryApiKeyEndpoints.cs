@@ -24,7 +24,7 @@ public static class SavedQueryApiKeyEndpoints
         app.MapPost("/api/v1/keyed/saved-queries/{name}/execute",Execute)
             .WithGroupName("v1")
             .AllowAnonymous()
-            .RequireRateLimiting("AdminRate");
+            .RequireRateLimiting("AdminRate").RequireKeyCapability(GranularApiKeyPolicies.SavedQueryExecute);
         return app;
     }
 

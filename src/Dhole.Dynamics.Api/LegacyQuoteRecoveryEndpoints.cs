@@ -21,7 +21,7 @@ public static class LegacyQuoteRecoveryEndpoints
     public static IEndpointRouteBuilder MapLegacyQuoteRecoveryEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapGet("/api/v1/keyed/templates/crear_oferta/legacy-link-status", Status)
-            .AllowAnonymous().WithGroupName("v1").RequireRateLimiting("AdminRate");
+            .AllowAnonymous().WithGroupName("v1").RequireRateLimiting("AdminRate").RequireKeyCapability(GranularApiKeyPolicies.QuoteLegacyLink);
         var admin = app.MapGroup("/api/admin/v1/connections/{code}")
             .WithGroupName("admin-v1").RequireAuthorization("SecurityAdmin")
             .RequireRateLimiting("AdminRate").RequireCsrfForWrites();

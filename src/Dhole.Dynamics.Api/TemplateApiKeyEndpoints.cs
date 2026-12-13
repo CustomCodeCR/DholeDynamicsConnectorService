@@ -21,9 +21,9 @@ public static class TemplateApiKeyEndpoints
         admin.MapPut("/{id:guid}/rebind",Rebind).RequireAuthorization("dhole.dynamics.crud-keys.rebind");
         admin.MapDelete("/{id:guid}",Revoke).RequireAuthorization("dhole.dynamics.crud-keys.revoke");
         app.MapPost("/api/v1/keyed/templates/{name}/execute",Execute)
-            .WithGroupName("v1").AllowAnonymous().RequireRateLimiting("AdminRate");
+            .WithGroupName("v1").AllowAnonymous().RequireRateLimiting("AdminRate").RequireKeyCapability(GranularApiKeyPolicies.TemplateExecute);
         app.MapGet("/api/v1/keyed/templates/{name}/schema",Schema)
-            .WithGroupName("v1").AllowAnonymous().RequireRateLimiting("AdminRate");
+            .WithGroupName("v1").AllowAnonymous().RequireRateLimiting("AdminRate").RequireKeyCapability(GranularApiKeyPolicies.TemplateSchema);
         return app;
     }
 

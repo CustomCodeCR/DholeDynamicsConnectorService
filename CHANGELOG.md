@@ -1,3 +1,7 @@
+## [4.0.0] - 2026-12-13 (breaking candidate batch 75)
+
+- Require eleven independent API-key endpoint grants, keyed by explicit UUID in environment configuration. Preserve DB secret authentication, template constraints, rate limiting, quotas, idempotency and write protections. Missing grants fail closed. Provision existing keys and verify CI and coordinated staging before integration; no production deployment.
+
 ## [3.0.0] - 2026-12-13 (breaking candidate batch 73)
 
 - Require 18 independent machine-only OAuth application roles on bearer runtime endpoints, including the three existing quote aliases. Preserve original machine policy, connection/entity/field grants, quotas, idempotency and write controls. No role-only legacy fallback and no human scope migration. Provision exact external OAuth application roles for existing callers before coordinated staging; API-key endpoints unchanged. CI and staging pending; no deployment authorized.

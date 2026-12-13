@@ -13,26 +13,21 @@ public static class MetadataEndpoints
     public static IEndpointRouteBuilder MapMetadataEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/admin/v1/connections/{code}/metadata")
-            .WithGroupName("admin-v1").RequireAuthorization("Admin")
+            .WithGroupName("admin-v1")
             .RequireRateLimiting("AdminRate").RequireCsrfForWrites();
-        group.MapGet("", GetCurrent);
-        group.MapGet("/diff", GetDiff);
-        group.MapGet("/policies", GetPolicies);
-        group.MapPost("/refresh", Refresh);
-        group.MapPost("/entities/{entity}/choices", ReadChoices)
-            .RequireAuthorization("SecurityAdmin");
-        group.MapPost("/entities/{entity}/alternate-keys/refresh", RefreshAlternateKeys)
-            .RequireAuthorization("SecurityAdmin");
-        group.MapPost("/entities/{entity}/alternate-keys", CreateQuoteAlternateKey)
-            .RequireAuthorization("SecurityAdmin");
-        group.MapPut("/entities/{entity}/enabled", SetEntity);
-        group.MapPut("/entities/{entity}/fields/{field}/policy", SetField);
-        group.MapPut("/entities/{entity}/fields/bulk-enable", BulkEnableFields)
-            .RequireAuthorization("SecurityAdmin");
-        group.MapPost("/quote-integration/prepare", PrepareQuoteIntegration)
-            .RequireAuthorization("SecurityAdmin");
-        group.MapGet("/schedule", GetSchedule);
-        group.MapPut("/schedule", SetSchedule);
+        group.MapGet("", GetCurrent).RequireAuthorization("dhole.dynamics.metadata.view");
+        group.MapGet("/diff", GetDiff).RequireAuthorization("dhole.dynamics.metadata.view-diff");
+        group.MapGet("/policies", GetPolicies).RequireAuthorization("dhole.dynamics.metadata.view-policies");
+        group.MapPost("/refresh", Refresh).RequireAuthorization("dhole.dynamics.metadata.refresh");
+        group.MapPost("/entities/{entity}/choices", ReadChoices).RequireAuthorization("dhole.dynamics.metadata.view-choices");
+        group.MapPost("/entities/{entity}/alternate-keys/refresh", RefreshAlternateKeys).RequireAuthorization("dhole.dynamics.metadata.refresh-alternate-keys");
+        group.MapPost("/entities/{entity}/alternate-keys", CreateQuoteAlternateKey).RequireAuthorization("dhole.dynamics.metadata.create-alternate-key");
+        group.MapPut("/entities/{entity}/enabled", SetEntity).RequireAuthorization("dhole.dynamics.metadata.set-entity-enabled");
+        group.MapPut("/entities/{entity}/fields/{field}/policy", SetField).RequireAuthorization("dhole.dynamics.metadata.edit-field-policy");
+        group.MapPut("/entities/{entity}/fields/bulk-enable", BulkEnableFields).RequireAuthorization("dhole.dynamics.metadata.bulk-enable-fields");
+        group.MapPost("/quote-integration/prepare", PrepareQuoteIntegration).RequireAuthorization("dhole.dynamics.metadata.prepare-quote-integration");
+        group.MapGet("/schedule", GetSchedule).RequireAuthorization("dhole.dynamics.metadata.view-schedule");
+        group.MapPut("/schedule", SetSchedule).RequireAuthorization("dhole.dynamics.metadata.edit-schedule");
         return app;
     }
 

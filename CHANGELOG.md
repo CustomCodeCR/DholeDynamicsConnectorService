@@ -1,3 +1,47 @@
+## [5.0.2] - 2026-12-13 (reconciliation candidate)
+
+- Retain master production authorization, PostgreSQL isolation, lease and SLO telemetry alongside candidate granular endpoint permissions and idempotency controls. CI and coordinated staging pending.
+
+## [5.0.1] - 2026-12-13 (candidate security correction)
+
+- Update standalone administrative UI to 1.2.1 and Vue I18n 11.4.25, with aligned Intlify packages and lockfile integrity corroborated across two public pnpm lockfiles. Preserve production audit gate; frozen install, tests, build and audit must pass in CI. No authorization changes.
+
+## [5.0.0] - 2026-12-13 (breaking candidate batch 77)
+
+- Require distinct OAuth application roles on the two template-based Dhole quote routes. Preserve M2M authentication, connection and field grants, confirmation, stable idempotency and uncertain-write reconciliation. Existing clients require exact new roles before rollout. No production deployment.
+
+## [4.1.0] - 2026-12-13 (candidate batch 76)
+
+- Add eight independently assignable administrative write, delete-policy and quote reconciliation scopes. Retain standalone security-admin roles, CSRF, rate limits and business safeguards. Special key issuance requires the independent quote grant before creating a key. Auth migration and coordinated staging required; no production deployment.
+
+## [4.0.0] - 2026-12-13 (breaking candidate batch 75)
+
+- Require eleven independent API-key endpoint grants, keyed by explicit UUID in environment configuration. Preserve DB secret authentication, template constraints, rate limiting, quotas, idempotency and write protections. Missing grants fail closed. Pass an authoritative JSON grant map through both Compose files. Provision existing keys and verify CI and coordinated staging before integration; no production deployment.
+
+## [3.0.0] - 2026-12-13 (breaking candidate batch 73)
+
+- Require 18 independent machine-only OAuth application roles on bearer runtime endpoints, including the three existing quote aliases. Preserve original machine policy, connection/entity/field grants, quotas, idempotency and write controls. No role-only legacy fallback and no human scope migration. Provision exact external OAuth application roles for existing callers before coordinated staging; API-key endpoints unchanged. CI and staging pending; no deployment authorized.
+
+## [2.3.0] - 2026-12-13 (candidate batch 69)
+
+- Segregate fifteen administrative saved-query, integration-key, CRUD-key and legacy migration endpoints using exact granular policies. Preserve standalone OIDC role boundaries, CSRF, rate limiting, key-specific runtime checks, M2M and migration confirmation. No runtime identity or realtime contract changes. CI and staging pending.
+
+## [2.2.0] - 2026-12-13 (candidate batch 64)
+
+- Register 39 independent metadata, template/reference/action and durable operations policies. Preserve original standalone admin/security role boundaries, rate limiting, CSRF, M2M execution, public health and job implementation. Dhole role migration and coordinated CI/staging required.
+
+## [2.1.0] - 2026-12-12 (candidate batch 54)
+
+- Isolate 25 administration endpoints, including three legacy aliases, preserve OIDC, M2M, CSRF, rate limits and write safeguards.
+
+## [2.0.0] - 2026-12-12 (partial candidate; not deployable)
+
+- Require dedicated machine-only route inventory capability on DholeBearer for both Gateway aliases. Preserve Entra M2M, admin policies, business operations and realtime outbox; reconcile master-only quote total changes before promotion.
+
+## [1.5.3] - 2026-12-01
+
+- Selectively backport environment-specific runners, exclusive host lease and full workflow SLO telemetry. Preserve the master confirmation, CRUD authorization, database isolation, migrations and Gateway readiness gates.
+
 ## [1.5.2] - 2026-12-01
 
 - Route staging and production jobs to dedicated runner labels; coordinate host deployment leases and remove per-deploy image pruning. Preserve existing authorization, migration and readiness checks.

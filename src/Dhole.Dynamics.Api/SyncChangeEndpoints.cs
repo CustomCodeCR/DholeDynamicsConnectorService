@@ -8,7 +8,7 @@ public static class SyncChangeEndpoints
     public static IEndpointRouteBuilder MapSyncChangeEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapGet("/api/v1/sync/{entity}/changes",GetChanges)
-            .WithGroupName("v1").RequireAuthorization("M2M");
+            .WithGroupName("v1").RequireAuthorization("M2M").RequireAuthorization("dhole.dynamics.m2m.sync.view-changes");
         return app;
     }
 

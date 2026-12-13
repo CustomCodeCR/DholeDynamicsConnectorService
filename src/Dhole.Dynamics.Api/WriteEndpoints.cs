@@ -11,20 +11,20 @@ public static class WriteEndpoints
     public static IEndpointRouteBuilder MapWriteEndpoints(this IEndpointRouteBuilder app)
     {
         var runtime = app.MapGroup("/api/v1").WithGroupName("v1").RequireAuthorization("M2M");
-        runtime.MapPost("/records/{entity}", Create);
-        runtime.MapPatch("/records/{entity}/{id:guid}", Patch);
-        runtime.MapDelete("/records/{entity}/{id:guid}", Delete);
-        runtime.MapPut("/records/{entity}/by-key", Upsert);
-        runtime.MapPost("/records/batch", Batch);
-        runtime.MapGet("/write-operations/{id:guid}", GetOwnOperation);
+        runtime.MapPost("/records/{entity}", Create).RequireAuthorization("dhole.dynamics.m2m.records.create");
+        runtime.MapPatch("/records/{entity}/{id:guid}", Patch).RequireAuthorization("dhole.dynamics.m2m.records.edit");
+        runtime.MapDelete("/records/{entity}/{id:guid}", Delete).RequireAuthorization("dhole.dynamics.m2m.records.delete");
+        runtime.MapPut("/records/{entity}/by-key", Upsert).RequireAuthorization("dhole.dynamics.m2m.records.upsert");
+        runtime.MapPost("/records/batch", Batch).RequireAuthorization("dhole.dynamics.m2m.records.batch");
+        runtime.MapGet("/write-operations/{id:guid}", GetOwnOperation).RequireAuthorization("dhole.dynamics.m2m.write-operations.view-own");
 
         var admin = app.MapGroup("/api/admin/v1/connections/{code}")
-            .WithGroupName("admin-v1").RequireAuthorization("SecurityAdmin")
+            .WithGroupName("admin-v1")
             .RequireRateLimiting("AdminRate").RequireCsrfForWrites();
-        admin.MapGet("/delete-policies/{entity}", GetDeletePolicy);
-        admin.MapPut("/delete-policies/{entity}", SetDeletePolicy);
-        admin.MapGet("/write-operations/{id:guid}", GetAdminOperation);
-        admin.MapPost("/write-operations/{id:guid}/reconcile", Reconcile);
+        admin.MapGet("/delete-policies/{entity}", GetDeletePolicy).RequireAuthorization("dhole.dynamics.delete-policies.view");
+        admin.MapPut("/delete-policies/{entity}", SetDeletePolicy).RequireAuthorization("dhole.dynamics.delete-policies.edit");
+        admin.MapGet("/write-operations/{id:guid}", GetAdminOperation).RequireAuthorization("dhole.dynamics.write-operations.view");
+        admin.MapPost("/write-operations/{id:guid}/reconcile", Reconcile).RequireAuthorization("dhole.dynamics.write-operations.reconcile");
         return app;
     }
 

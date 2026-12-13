@@ -156,34 +156,34 @@ public static class PricingQuoteTotalEndpoints
     public static IEndpointRouteBuilder MapPricingQuoteTotalEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapPost("/api/v1/keyed/templates/crear_oferta/execute-with-total", Execute)
-            .AllowAnonymous().WithGroupName("v1").RequireRateLimiting("AdminRate");
+            .AllowAnonymous().WithGroupName("v1").RequireRateLimiting("AdminRate").RequireKeyCapability(GranularApiKeyPolicies.QuoteTotal);
         // Opt-in: accepts explicit itemized sale lines instead of the legacy
         // single summary line. Existing Pricing callers remain unchanged.
         app.MapPost("/api/v1/keyed/templates/crear_oferta/execute-with-lines", Execute)
-            .AllowAnonymous().WithGroupName("v1").RequireRateLimiting("AdminRate");
+            .AllowAnonymous().WithGroupName("v1").RequireRateLimiting("AdminRate").RequireKeyCapability(GranularApiKeyPolicies.QuoteLines);
         // Read-only, key-protected check used by Pricing before an explicit
         // retry. It neither reserves write idempotency nor contacts Dataverse.
         app.MapGet("/api/v1/keyed/templates/crear_oferta/write-readiness", WriteReadiness)
-            .AllowAnonymous().WithGroupName("v1").RequireRateLimiting("AdminRate");
+            .AllowAnonymous().WithGroupName("v1").RequireRateLimiting("AdminRate").RequireKeyCapability(GranularApiKeyPolicies.QuoteReadiness);
         // Resolves a tenant ISO currency to its real Dataverse GUID (never a
         // hardcoded currency or the connection default). Read-only.
         app.MapGet("/api/v1/keyed/templates/crear_oferta/write-result", GetPricingWriteResult)
-            .AllowAnonymous().WithGroupName("v1").RequireRateLimiting("AdminRate");
+            .AllowAnonymous().WithGroupName("v1").RequireRateLimiting("AdminRate").RequireKeyCapability(GranularApiKeyPolicies.QuoteResult);
         app.MapGet("/api/v1/keyed/templates/crear_oferta/resolve-currency", ResolveQuoteCurrency)
-            .AllowAnonymous().WithGroupName("v1").RequireRateLimiting("AdminRate");
+            .AllowAnonymous().WithGroupName("v1").RequireRateLimiting("AdminRate").RequireKeyCapability(GranularApiKeyPolicies.QuoteCurrency);
         app.MapGet("/api/v1/keyed/templates/crear_oferta/recovery-eligibility", RecoveryEligibility)
-            .AllowAnonymous().WithGroupName("v1").RequireRateLimiting("AdminRate");
+            .AllowAnonymous().WithGroupName("v1").RequireRateLimiting("AdminRate").RequireKeyCapability(GranularApiKeyPolicies.QuoteRecovery);
         // A read-only preview of the exact active quote template: checks
         // actual name lookups, but cannot reserve/create any Dataverse record.
         app.MapPost("/api/v1/keyed/templates/crear_oferta/validate-lookups", ValidateLookups)
-            .AllowAnonymous().WithGroupName("v1").RequireRateLimiting("AdminRate");
+            .AllowAnonymous().WithGroupName("v1").RequireRateLimiting("AdminRate").RequireKeyCapability(GranularApiKeyPolicies.QuoteLookups);
         var admin = app.MapGroup("/api/admin/v1/connections/{code}")
-            .WithGroupName("admin-v1").RequireAuthorization("SecurityAdmin")
+            .WithGroupName("admin-v1")
             .RequireRateLimiting("AdminRate").RequireCsrfForWrites();
-        admin.MapPost("/quote-total-grants/{keyId:guid}", GrantQuoteTotal);
+        admin.MapPost("/quote-total-grants/{keyId:guid}", GrantQuoteTotal).RequireAuthorization("dhole.dynamics.quote-total-grants.create");
         // Read-only inspection of the two exact idempotency keys for one
         // Pricing revision. SecurityAdmin only; never returns request bodies.
-        admin.MapGet("/quote-sync-ledger/{rateId:guid}/{revision:int}", GetQuoteSyncLedger);
+        admin.MapGet("/quote-sync-ledger/{rateId:guid}/{revision:int}", GetQuoteSyncLedger).RequireAuthorization("dhole.dynamics.quote-sync-ledger.view");
         return app;
     }
 
@@ -881,8 +881,8 @@ public static class PricingQuoteTotalEndpoints
         var quoteConfirmedCreated = false;
         try
         {
-            var itemized = http.Request.Path.Value?.EndsWith(
-                "/execute-with-lines", StringComparison.Ordinal) == true;
+            var itemized = http.GetEndpoint()?.Metadata.GetMetadata<KeyCapability>()?.Scope ==
+                GranularApiKeyPolicies.QuoteLines;
             if (itemized)
             {
                 if (request.Lines is not { Count: >= 1 and <= 50 } ||

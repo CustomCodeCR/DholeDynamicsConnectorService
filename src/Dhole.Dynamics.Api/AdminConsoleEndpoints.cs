@@ -16,20 +16,20 @@ public static class AdminConsoleEndpoints
     public static IEndpointRouteBuilder MapAdminConsoleEndpoints(this IEndpointRouteBuilder app)
     {
         var admin=app.MapGroup("/api/admin/v1/console").WithGroupName("admin-v1")
-            .RequireAuthorization("Admin").RequireRateLimiting("AdminRate").RequireCsrfForWrites();
-        admin.MapGet("/overview",Overview);
-        admin.MapGet("/jobs",Jobs);
-        admin.MapGet("/audit",Audit);
-        admin.MapGet("/observations",Observations);
-        admin.MapGet("/schedules",Schedules);
-        admin.MapGet("/diagnostics",Diagnostics);
+            .RequireRateLimiting("AdminRate").RequireCsrfForWrites();
+        admin.MapGet("/overview",Overview).RequireAuthorization("dhole.dynamics.console.view-overview");
+        admin.MapGet("/jobs",Jobs).RequireAuthorization("dhole.dynamics.console.view-jobs");
+        admin.MapGet("/audit",Audit).RequireAuthorization("dhole.dynamics.console.view-audit");
+        admin.MapGet("/observations",Observations).RequireAuthorization("dhole.dynamics.console.view-observations");
+        admin.MapGet("/schedules",Schedules).RequireAuthorization("dhole.dynamics.console.view-schedules");
+        admin.MapGet("/diagnostics",Diagnostics).RequireAuthorization("dhole.dynamics.console.view-diagnostics");
 
-        var privileged=admin.MapGroup("").RequireAuthorization("SecurityAdmin");
-        privileged.MapPost("/records/{entity}/search",Search);
-        privileged.MapGet("/records/{entity}/{id:guid}",Detail);
-        privileged.MapPost("/records/{entity}",Create);
-        privileged.MapPatch("/records/{entity}/{id:guid}",Patch);
-        privileged.MapDelete("/records/{entity}/{id:guid}",Delete);
+        var privileged=admin.MapGroup("");
+        privileged.MapPost("/records/{entity}/search",Search).RequireAuthorization("dhole.dynamics.records.search");
+        privileged.MapGet("/records/{entity}/{id:guid}",Detail).RequireAuthorization("dhole.dynamics.records.view-detail");
+        privileged.MapPost("/records/{entity}",Create).RequireAuthorization("dhole.dynamics.records.create");
+        privileged.MapPatch("/records/{entity}/{id:guid}",Patch).RequireAuthorization("dhole.dynamics.records.edit");
+        privileged.MapDelete("/records/{entity}/{id:guid}",Delete).RequireAuthorization("dhole.dynamics.records.delete");
         return app;
     }
 

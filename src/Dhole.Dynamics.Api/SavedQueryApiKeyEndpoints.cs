@@ -15,16 +15,16 @@ public static class SavedQueryApiKeyEndpoints
     public static IEndpointRouteBuilder MapSavedQueryApiKeyEndpoints(this IEndpointRouteBuilder app)
     {
         var admin=app.MapGroup("/api/admin/v1/connections/{code}/integration-keys")
-            .WithGroupName("admin-v1").RequireAuthorization("SecurityAdmin")
+            .WithGroupName("admin-v1")
             .RequireRateLimiting("AdminRate").RequireCsrfForWrites();
-        admin.MapGet("",List);
-        admin.MapPost("",Issue);
-        admin.MapPut("/{keyId:guid}/access",UpdateAccess);
-        admin.MapDelete("/{keyId:guid}",Revoke);
+        admin.MapGet("",List).RequireAuthorization("dhole.dynamics.integration-keys.view");
+        admin.MapPost("",Issue).RequireAuthorization("dhole.dynamics.integration-keys.create");
+        admin.MapPut("/{keyId:guid}/access",UpdateAccess).RequireAuthorization("dhole.dynamics.integration-keys.edit-access");
+        admin.MapDelete("/{keyId:guid}",Revoke).RequireAuthorization("dhole.dynamics.integration-keys.revoke");
         app.MapPost("/api/v1/keyed/saved-queries/{name}/execute",Execute)
             .WithGroupName("v1")
             .AllowAnonymous()
-            .RequireRateLimiting("AdminRate");
+            .RequireRateLimiting("AdminRate").RequireKeyCapability(GranularApiKeyPolicies.SavedQueryExecute);
         return app;
     }
 

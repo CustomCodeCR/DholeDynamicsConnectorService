@@ -60,6 +60,7 @@ services:
       AdminOidc__ClientId: ${DYNAMICS_ADMIN_OIDC_CLIENT_ID:?OIDC client ID required}
       M2m__Authority: ${DYNAMICS_M2M_AUTHORITY:?External HTTPS issuer required}
       M2m__Audience: ${DYNAMICS_M2M_AUDIENCE:?M2M audience required}
+      DYNAMICS_API_KEY_ENDPOINT_GRANTS_JSON: "${DYNAMICS_API_KEY_ENDPOINT_GRANTS_JSON:-}"
       Jobs__Enabled: "false"
       Metadata__SchedulerEnabled: "false"
       ProductionWrites__Approved: ${DYNAMICS_PRODUCTION_WRITES_APPROVED:-NO}

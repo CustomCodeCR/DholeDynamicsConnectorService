@@ -1,3 +1,7 @@
+## [2.1.0] - 2026-12-12 (candidate batch 54)
+
+- Isolate 25 administration endpoints, including three legacy aliases, preserve OIDC, M2M, CSRF, rate limits and write safeguards.
+
 ## [2.0.0] - 2026-12-12 (partial candidate; not deployable)
 
 - Require dedicated machine-only route inventory capability on DholeBearer for both Gateway aliases. Preserve Entra M2M, admin policies, business operations and realtime outbox; reconcile master-only quote total changes before promotion.

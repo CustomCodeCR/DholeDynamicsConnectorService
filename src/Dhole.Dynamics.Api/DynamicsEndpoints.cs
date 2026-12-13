@@ -17,15 +17,15 @@ public static class DynamicsEndpoints
     public static IEndpointRouteBuilder MapDynamicsEndpoints(this IEndpointRouteBuilder app)
     {
         var admin = app.MapGroup("/api/admin/v1").WithGroupName("admin-v1")
-            .RequireAuthorization("Admin").RequireRateLimiting("AdminRate").RequireCsrfForWrites();
-        admin.MapGet("/connections", ListConnections);
-        admin.MapPost("/connections", UpsertConnection);
-        admin.MapPut("/connections/{code}/secret", RotateSecret);
-        admin.MapPost("/connections/{code}/test", TestConnection);
-        admin.MapGet("/clients", ListClients).RequireAuthorization("SecurityAdmin");
-        admin.MapGet("/grants", ListGrants).RequireAuthorization("SecurityAdmin");
-        admin.MapPost("/clients", RegisterClient).RequireAuthorization("SecurityAdmin");
-        admin.MapPost("/grants", UpsertGrant).RequireAuthorization("SecurityAdmin");
+            .RequireRateLimiting("AdminRate").RequireCsrfForWrites();
+        admin.MapGet("/connections", ListConnections).RequireAuthorization("dhole.dynamics.connections.view");
+        admin.MapPost("/connections", UpsertConnection).RequireAuthorization("dhole.dynamics.connections.upsert");
+        admin.MapPut("/connections/{code}/secret", RotateSecret).RequireAuthorization("dhole.dynamics.connections.rotate-secret");
+        admin.MapPost("/connections/{code}/test", TestConnection).RequireAuthorization("dhole.dynamics.connections.test");
+        admin.MapGet("/clients", ListClients).RequireAuthorization("dhole.dynamics.clients.view");
+        admin.MapGet("/grants", ListGrants).RequireAuthorization("dhole.dynamics.grants.view");
+        admin.MapPost("/clients", RegisterClient).RequireAuthorization("dhole.dynamics.clients.register");
+        admin.MapPost("/grants", UpsertGrant).RequireAuthorization("dhole.dynamics.grants.upsert");
 
         var runtime = app.MapGroup("/api/v1").WithGroupName("v1")
             .RequireAuthorization("M2M");
@@ -36,10 +36,10 @@ public static class DynamicsEndpoints
         // Legacy route names remain for existing clients, but NO HMAC token or
         // machine token can authenticate an Admin action after this security upgrade.
         var legacyAdmin = app.MapGroup("/api/dynamics").RequireRateLimiting("AdminRate").RequireCsrfForWrites()
-            .RequireAuthorization("Admin");
-        legacyAdmin.MapGet("/connections", ListConnections);
-        legacyAdmin.MapPost("/connections", UpsertConnection);
-        legacyAdmin.MapPut("/connections/{code}/secret", RotateSecret);
+            ;
+        legacyAdmin.MapGet("/connections", ListConnections).RequireAuthorization("dhole.dynamics.legacy-connections.view");
+        legacyAdmin.MapPost("/connections", UpsertConnection).RequireAuthorization("dhole.dynamics.legacy-connections.upsert");
+        legacyAdmin.MapPut("/connections/{code}/secret", RotateSecret).RequireAuthorization("dhole.dynamics.legacy-connections.rotate-secret");
 
         var legacyM2m = app.MapGroup("/api/dynamics").RequireAuthorization("M2M");
         legacyM2m.MapPost("/quotes", CreateQuote);

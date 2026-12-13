@@ -1,3 +1,7 @@
+## [5.0.2] - 2026-12-13 (reconciliation candidate)
+
+- Retain master production authorization, PostgreSQL isolation, lease and SLO telemetry alongside candidate granular endpoint permissions and idempotency controls. CI and coordinated staging pending.
+
 ## [5.0.1] - 2026-12-13 (candidate security correction)
 
 - Update standalone administrative UI to 1.2.1 and Vue I18n 11.4.25, with aligned Intlify packages and lockfile integrity corroborated across two public pnpm lockfiles. Preserve production audit gate; frozen install, tests, build and audit must pass in CI. No authorization changes.
@@ -33,6 +37,10 @@
 ## [2.0.0] - 2026-12-12 (partial candidate; not deployable)
 
 - Require dedicated machine-only route inventory capability on DholeBearer for both Gateway aliases. Preserve Entra M2M, admin policies, business operations and realtime outbox; reconcile master-only quote total changes before promotion.
+
+## [1.5.3] - 2026-12-01
+
+- Selectively backport environment-specific runners, exclusive host lease and full workflow SLO telemetry. Preserve the master confirmation, CRUD authorization, database isolation, migrations and Gateway readiness gates.
 
 ## [1.5.2] - 2026-12-01
 

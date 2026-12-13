@@ -16,8 +16,8 @@ on:
         default: DEPLOY_READ_ONLY
 
 permissions:
-  contents: read
   actions: read
+  contents: read
 
 concurrency:
   group: dynamics-existing-postgres-${{ github.event_name == 'push' && (github.ref_name == 'master' && 'production' || 'staging') || inputs.target }}
@@ -78,7 +78,7 @@ jobs:
           [[ -n "${DHOLE_DEPLOY_LEASE_PID:-}" && -f "${DHOLE_DEPLOY_LEASE_READY:-/nonexistent}" ]] && kill -0 "$DHOLE_DEPLOY_LEASE_PID" 2>/dev/null && [[ "$(awk '{print $22}' "/proc/$DHOLE_DEPLOY_LEASE_PID/stat" 2>/dev/null)" == "$DHOLE_DEPLOY_LEASE_START" ]] || { echo "::error::Deployment lease lost; refusing host changes"; exit 1; }
           set -euo pipefail
           case "$GITHUB_EVENT_NAME" in
-            push) echo "Automated release from validated branch and host configuration." ;;
+            push) echo "Automated release using validated production host flags." ;;
             workflow_dispatch) echo "Manual release: GitHub run $GITHUB_RUN_ID" ;;
             *) exit 1 ;;
           esac
@@ -162,7 +162,7 @@ jobs:
             grep -qx "ASPNETCORE_ENVIRONMENT=Production" "$envfile"
             if [[ "$writes" == YES || "$deletes" == YES ]]; then
               [[ "$CONFIRM" == DEPLOY_FULL_CRUD ]] || {
-                echo "Full CRUD requires the approved production host configuration." >&2
+                echo "Full CRUD requires approved production host flags." >&2
                 exit 1
               }
               [[ "$writes" == YES ]] || { echo "DELETE cannot be enabled without WRITES." >&2; exit 1; }
@@ -197,7 +197,6 @@ jobs:
           fi
 
       - name: Build API and migrator for the selected environment
-        timeout-minutes: 3
         shell: bash
         run: |
           [[ -n "${DHOLE_DEPLOY_LEASE_PID:-}" && -f "${DHOLE_DEPLOY_LEASE_READY:-/nonexistent}" ]] && kill -0 "$DHOLE_DEPLOY_LEASE_PID" 2>/dev/null && [[ "$(awk '{print $22}' "/proc/$DHOLE_DEPLOY_LEASE_PID/stat" 2>/dev/null)" == "$DHOLE_DEPLOY_LEASE_START" ]] || { echo "::error::Deployment lease lost; refusing host changes"; exit 1; }
@@ -311,7 +310,6 @@ jobs:
             http://api-gateway:8080/api/dynamics-connector/quotes/00000000-0000-0000-0000-000000000001)"
           [[ "$machine" == 401 ]] || { echo "Anonymous M2M was not denied: HTTP $machine" >&2; exit 1; }
           echo "Dhole Gateway Dynamics routing and anonymous access protections validated."
-
       - name: Record 300 second deployment SLO
         if: always()
         continue-on-error: true

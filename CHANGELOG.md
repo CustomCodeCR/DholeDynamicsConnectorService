@@ -1,3 +1,7 @@
+## [4.1.0] - 2026-12-13 (candidate batch 76)
+
+- Add eight independently assignable administrative write, delete-policy and quote reconciliation scopes. Retain standalone security-admin roles, CSRF, rate limits and business safeguards. Special key issuance requires the independent quote grant before creating a key. Auth migration and coordinated staging required; no production deployment.
+
 ## [4.0.0] - 2026-12-13 (breaking candidate batch 75)
 
 - Require eleven independent API-key endpoint grants, keyed by explicit UUID in environment configuration. Preserve DB secret authentication, template constraints, rate limiting, quotas, idempotency and write protections. Missing grants fail closed. Pass an authoritative JSON grant map through both Compose files. Provision existing keys and verify CI and coordinated staging before integration; no production deployment.

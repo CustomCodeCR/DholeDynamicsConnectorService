@@ -178,12 +178,12 @@ public static class PricingQuoteTotalEndpoints
         app.MapPost("/api/v1/keyed/templates/crear_oferta/validate-lookups", ValidateLookups)
             .AllowAnonymous().WithGroupName("v1").RequireRateLimiting("AdminRate").RequireKeyCapability(GranularApiKeyPolicies.QuoteLookups);
         var admin = app.MapGroup("/api/admin/v1/connections/{code}")
-            .WithGroupName("admin-v1").RequireAuthorization("SecurityAdmin")
+            .WithGroupName("admin-v1")
             .RequireRateLimiting("AdminRate").RequireCsrfForWrites();
-        admin.MapPost("/quote-total-grants/{keyId:guid}", GrantQuoteTotal);
+        admin.MapPost("/quote-total-grants/{keyId:guid}", GrantQuoteTotal).RequireAuthorization("dhole.dynamics.quote-total-grants.create");
         // Read-only inspection of the two exact idempotency keys for one
         // Pricing revision. SecurityAdmin only; never returns request bodies.
-        admin.MapGet("/quote-sync-ledger/{rateId:guid}/{revision:int}", GetQuoteSyncLedger);
+        admin.MapGet("/quote-sync-ledger/{rateId:guid}/{revision:int}", GetQuoteSyncLedger).RequireAuthorization("dhole.dynamics.quote-sync-ledger.view");
         return app;
     }
 

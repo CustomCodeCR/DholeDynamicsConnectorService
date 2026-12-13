@@ -23,9 +23,9 @@ public static class LegacyQuoteRecoveryEndpoints
         app.MapGet("/api/v1/keyed/templates/crear_oferta/legacy-link-status", Status)
             .AllowAnonymous().WithGroupName("v1").RequireRateLimiting("AdminRate").RequireKeyCapability(GranularApiKeyPolicies.QuoteLegacyLink);
         var admin = app.MapGroup("/api/admin/v1/connections/{code}")
-            .WithGroupName("admin-v1").RequireAuthorization("SecurityAdmin")
+            .WithGroupName("admin-v1")
             .RequireRateLimiting("AdminRate").RequireCsrfForWrites();
-        admin.MapPost("/quote-sync-ledger/{rateId:guid}/{revision:int}/link-legacy", Link);
+        admin.MapPost("/quote-sync-ledger/{rateId:guid}/{revision:int}/link-legacy", Link).RequireAuthorization("dhole.dynamics.quote-sync-ledger.link-legacy");
         return app;
     }
 

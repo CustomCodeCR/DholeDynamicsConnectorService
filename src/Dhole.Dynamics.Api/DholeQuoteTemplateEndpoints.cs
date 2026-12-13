@@ -18,9 +18,9 @@ public static class DholeQuoteTemplateEndpoints
         route.MapGet("/links/{rateId:guid}", Find);
 
         var admin=app.MapGroup("/api/admin/v1/connections/{code}/dhole/quotes")
-            .WithGroupName("admin-v1").RequireAuthorization("SecurityAdmin")
+            .WithGroupName("admin-v1")
             .RequireRateLimiting("AdminRate").RequireCsrfForWrites();
-        admin.MapPost("/{rateId:guid}/reconcile", Reconcile);
+        admin.MapPost("/{rateId:guid}/reconcile", Reconcile).RequireAuthorization("dhole.dynamics.quotes.reconcile");
         return app;
     }
 

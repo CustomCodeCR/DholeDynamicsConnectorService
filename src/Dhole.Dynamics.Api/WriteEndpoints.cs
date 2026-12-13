@@ -19,12 +19,12 @@ public static class WriteEndpoints
         runtime.MapGet("/write-operations/{id:guid}", GetOwnOperation).RequireAuthorization("dhole.dynamics.m2m.write-operations.view-own");
 
         var admin = app.MapGroup("/api/admin/v1/connections/{code}")
-            .WithGroupName("admin-v1").RequireAuthorization("SecurityAdmin")
+            .WithGroupName("admin-v1")
             .RequireRateLimiting("AdminRate").RequireCsrfForWrites();
-        admin.MapGet("/delete-policies/{entity}", GetDeletePolicy);
-        admin.MapPut("/delete-policies/{entity}", SetDeletePolicy);
-        admin.MapGet("/write-operations/{id:guid}", GetAdminOperation);
-        admin.MapPost("/write-operations/{id:guid}/reconcile", Reconcile);
+        admin.MapGet("/delete-policies/{entity}", GetDeletePolicy).RequireAuthorization("dhole.dynamics.delete-policies.view");
+        admin.MapPut("/delete-policies/{entity}", SetDeletePolicy).RequireAuthorization("dhole.dynamics.delete-policies.edit");
+        admin.MapGet("/write-operations/{id:guid}", GetAdminOperation).RequireAuthorization("dhole.dynamics.write-operations.view");
+        admin.MapPost("/write-operations/{id:guid}/reconcile", Reconcile).RequireAuthorization("dhole.dynamics.write-operations.reconcile");
         return app;
     }
 

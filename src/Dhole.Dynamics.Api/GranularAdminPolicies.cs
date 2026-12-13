@@ -86,6 +86,14 @@ public static class GranularAdminPolicies
         ["dhole.dynamics.legacy-migration.view-preview"] = false,
         ["dhole.dynamics.legacy-migration.view-history"] = false,
         ["dhole.dynamics.legacy-migration.import"] = true,
+        ["dhole.dynamics.delete-policies.view"] = true,
+        ["dhole.dynamics.delete-policies.edit"] = true,
+        ["dhole.dynamics.write-operations.view"] = true,
+        ["dhole.dynamics.write-operations.reconcile"] = true,
+        ["dhole.dynamics.quotes.reconcile"] = true,
+        ["dhole.dynamics.quote-total-grants.create"] = true,
+        ["dhole.dynamics.quote-sync-ledger.view"] = true,
+        ["dhole.dynamics.quote-sync-ledger.link-legacy"] = true,
     };
     public static void Register(AuthorizationOptions options, bool dholeMode)
     {

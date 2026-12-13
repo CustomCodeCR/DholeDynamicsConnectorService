@@ -9,7 +9,7 @@ public sealed class GranularAdminPolicyTests
     [Fact]
     public void Each_scope_is_independent()
     {
-        Assert.Equal(64, GranularAdminPolicies.Scopes.Count);
+        Assert.Equal(79, GranularAdminPolicies.Scopes.Count);
         var options = new AuthorizationOptions();
         GranularAdminPolicies.Register(options, true);
         foreach (var (scope, security) in GranularAdminPolicies.Scopes)

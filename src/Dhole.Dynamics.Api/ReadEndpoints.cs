@@ -18,11 +18,11 @@ public static class ReadEndpoints
         runtime.MapPost("/saved-queries/{name}/execute", ExecuteSaved);
 
         var admin = app.MapGroup("/api/admin/v1/connections/{code}/saved-queries")
-            .WithGroupName("admin-v1").RequireAuthorization("Admin")
+            .WithGroupName("admin-v1")
             .RequireRateLimiting("AdminRate").RequireCsrfForWrites();
-        admin.MapGet("", ListSaved);
-        admin.MapPost("", Save);
-        admin.MapPut("/{name}/enabled", Enable);
+        admin.MapGet("", ListSaved).RequireAuthorization("dhole.dynamics.saved-queries.view");
+        admin.MapPost("", Save).RequireAuthorization("dhole.dynamics.saved-queries.upsert");
+        admin.MapPut("/{name}/enabled", Enable).RequireAuthorization("dhole.dynamics.saved-queries.set-enabled");
         return app;
     }
 

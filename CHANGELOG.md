@@ -1,3 +1,7 @@
+## [2.3.0] - 2026-12-13 (candidate batch 69)
+
+- Segregate fifteen administrative saved-query, integration-key, CRUD-key and legacy migration endpoints using exact granular policies. Preserve standalone OIDC role boundaries, CSRF, rate limiting, key-specific runtime checks, M2M and migration confirmation. No runtime identity or realtime contract changes. CI and staging pending.
+
 ## [2.2.0] - 2026-12-13 (candidate batch 64)
 
 - Register 39 independent metadata, template/reference/action and durable operations policies. Preserve original standalone admin/security role boundaries, rate limiting, CSRF, M2M execution, public health and job implementation. Dhole role migration and coordinated CI/staging required.

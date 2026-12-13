@@ -15,12 +15,11 @@ public static class TemplateApiKeyEndpoints
     {
         var admin=app.MapGroup("/api/admin/v1/connections/{code}/crud-keys")
             .WithGroupName("admin-v1")
-            .RequireAuthorization("SecurityAdmin")
             .RequireRateLimiting("AdminRate").RequireCsrfForWrites();
-        admin.MapGet("",List);
-        admin.MapPost("",Issue);
-        admin.MapPut("/{id:guid}/rebind",Rebind);
-        admin.MapDelete("/{id:guid}",Revoke);
+        admin.MapGet("",List).RequireAuthorization("dhole.dynamics.crud-keys.view");
+        admin.MapPost("",Issue).RequireAuthorization("dhole.dynamics.crud-keys.create");
+        admin.MapPut("/{id:guid}/rebind",Rebind).RequireAuthorization("dhole.dynamics.crud-keys.rebind");
+        admin.MapDelete("/{id:guid}",Revoke).RequireAuthorization("dhole.dynamics.crud-keys.revoke");
         app.MapPost("/api/v1/keyed/templates/{name}/execute",Execute)
             .WithGroupName("v1").AllowAnonymous().RequireRateLimiting("AdminRate");
         app.MapGet("/api/v1/keyed/templates/{name}/schema",Schema)

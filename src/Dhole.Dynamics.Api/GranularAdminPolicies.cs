@@ -71,6 +71,21 @@ public static class GranularAdminPolicies
         ["dhole.dynamics.job-alerts.acknowledge"] = true,
         ["dhole.dynamics.job-retention.view"] = false,
         ["dhole.dynamics.job-audit.export"] = true,
+        ["dhole.dynamics.saved-queries.view"] = false,
+        ["dhole.dynamics.saved-queries.upsert"] = false,
+        ["dhole.dynamics.saved-queries.set-enabled"] = false,
+        ["dhole.dynamics.integration-keys.view"] = true,
+        ["dhole.dynamics.integration-keys.create"] = true,
+        ["dhole.dynamics.integration-keys.edit-access"] = true,
+        ["dhole.dynamics.integration-keys.revoke"] = true,
+        ["dhole.dynamics.crud-keys.view"] = true,
+        ["dhole.dynamics.crud-keys.create"] = true,
+        ["dhole.dynamics.crud-keys.rebind"] = true,
+        ["dhole.dynamics.crud-keys.revoke"] = true,
+        ["dhole.dynamics.legacy-migration.view-inventory"] = false,
+        ["dhole.dynamics.legacy-migration.view-preview"] = false,
+        ["dhole.dynamics.legacy-migration.view-history"] = false,
+        ["dhole.dynamics.legacy-migration.import"] = true,
     };
     public static void Register(AuthorizationOptions options, bool dholeMode)
     {

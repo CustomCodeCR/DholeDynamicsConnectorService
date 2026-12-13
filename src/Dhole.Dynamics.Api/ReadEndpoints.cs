@@ -12,10 +12,10 @@ public static class ReadEndpoints
     public static IEndpointRouteBuilder MapReadEndpoints(this IEndpointRouteBuilder app)
     {
         var runtime = app.MapGroup("/api/v1").WithGroupName("v1").RequireAuthorization("M2M");
-        runtime.MapGet("/records/{entity}/{id:guid}", GetById);
-        runtime.MapPost("/records/{entity}/by-key", ByKey);
-        runtime.MapPost("/records/{entity}/search", Search);
-        runtime.MapPost("/saved-queries/{name}/execute", ExecuteSaved);
+        runtime.MapGet("/records/{entity}/{id:guid}", GetById).RequireAuthorization("dhole.dynamics.m2m.records.view-detail");
+        runtime.MapPost("/records/{entity}/by-key", ByKey).RequireAuthorization("dhole.dynamics.m2m.records.view-by-key");
+        runtime.MapPost("/records/{entity}/search", Search).RequireAuthorization("dhole.dynamics.m2m.records.search");
+        runtime.MapPost("/saved-queries/{name}/execute", ExecuteSaved).RequireAuthorization("dhole.dynamics.m2m.saved-queries.execute");
 
         var admin = app.MapGroup("/api/admin/v1/connections/{code}/saved-queries")
             .WithGroupName("admin-v1")

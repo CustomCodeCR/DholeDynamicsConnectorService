@@ -187,6 +187,7 @@ public static class ServiceRegistration
                     ? ScopeSecurity.IsDholeSuperUser(c.User) || ScopeSecurity.HasScope(c.User, "dynamics.security.admin")
                     : ScopeSecurity.HasLegacyAdminRole(c.User, "dynamics.security.admin")));
             GranularAdminPolicies.Register(options, dholeMode);
+            GranularMachinePolicies.Register(options);
             options.AddPolicy("M2M", p => p.AddAuthenticationSchemes(MachineBearer)
                 .RequireAuthenticatedUser()
                 .RequireClaim("connector:issuer")

@@ -31,7 +31,7 @@ public static class TemplateEndpoints
         security.MapPut("/allowed-actions/{entity}/{name}/enabled",EnableAction).RequireAuthorization("dhole.dynamics.allowed-actions.set-enabled");
 
         app.MapPost("/api/v1/templates/{name}/execute",Execute)
-            .WithGroupName("v1").RequireAuthorization("M2M");
+            .WithGroupName("v1").RequireAuthorization("M2M").RequireAuthorization("dhole.dynamics.m2m.templates.execute");
         return app;
     }
 

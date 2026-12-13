@@ -29,9 +29,9 @@ public static class DynamicsEndpoints
 
         var runtime = app.MapGroup("/api/v1").WithGroupName("v1")
             .RequireAuthorization("M2M");
-        runtime.MapPost("/quotes", CreateQuote);
-        runtime.MapGet("/quotes/links/{dholeRateId:guid}", GetQuoteLink);
-        runtime.MapGet("/quotes/{id:guid}", GetQuote);
+        runtime.MapPost("/quotes", CreateQuote).RequireAuthorization("dhole.dynamics.m2m.quotes.create");
+        runtime.MapGet("/quotes/links/{dholeRateId:guid}", GetQuoteLink).RequireAuthorization("dhole.dynamics.m2m.quotes.view-link");
+        runtime.MapGet("/quotes/{id:guid}", GetQuote).RequireAuthorization("dhole.dynamics.m2m.quotes.view");
 
         // Legacy route names remain for existing clients, but NO HMAC token or
         // machine token can authenticate an Admin action after this security upgrade.
@@ -42,9 +42,9 @@ public static class DynamicsEndpoints
         legacyAdmin.MapPut("/connections/{code}/secret", RotateSecret).RequireAuthorization("dhole.dynamics.legacy-connections.rotate-secret");
 
         var legacyM2m = app.MapGroup("/api/dynamics").RequireAuthorization("M2M");
-        legacyM2m.MapPost("/quotes", CreateQuote);
-        legacyM2m.MapGet("/quotes/links/{dholeRateId:guid}", GetQuoteLink);
-        legacyM2m.MapGet("/quotes/{id:guid}", GetQuote);
+        legacyM2m.MapPost("/quotes", CreateQuote).RequireAuthorization("dhole.dynamics.m2m.legacy-quotes.create");
+        legacyM2m.MapGet("/quotes/links/{dholeRateId:guid}", GetQuoteLink).RequireAuthorization("dhole.dynamics.m2m.legacy-quotes.view-link");
+        legacyM2m.MapGet("/quotes/{id:guid}", GetQuote).RequireAuthorization("dhole.dynamics.m2m.legacy-quotes.view");
         return app;
     }
 

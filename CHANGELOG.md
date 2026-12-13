@@ -1,3 +1,7 @@
+## [3.0.0] - 2026-12-13 (breaking candidate batch 73)
+
+- Require 18 independent machine-only OAuth application roles on bearer runtime endpoints, including the three existing quote aliases. Preserve original machine policy, connection/entity/field grants, quotas, idempotency and write controls. No role-only legacy fallback and no human scope migration. Provision exact external OAuth application roles for existing callers before coordinated staging; API-key endpoints unchanged. CI and staging pending; no deployment authorized.
+
 ## [2.3.0] - 2026-12-13 (candidate batch 69)
 
 - Segregate fifteen administrative saved-query, integration-key, CRUD-key and legacy migration endpoints using exact granular policies. Preserve standalone OIDC role boundaries, CSRF, rate limiting, key-specific runtime checks, M2M and migration confirmation. No runtime identity or realtime contract changes. CI and staging pending.

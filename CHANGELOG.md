@@ -1,3 +1,7 @@
+## [2.0.0] - 2026-12-12 (partial candidate; not deployable)
+
+- Require dedicated machine-only route inventory capability on DholeBearer for both Gateway aliases. Preserve Entra M2M, admin policies, business operations and realtime outbox; reconcile master-only quote total changes before promotion.
+
 ## [1.5.2] - 2026-12-01
 
 - Route staging and production jobs to dedicated runner labels; coordinate host deployment leases and remove per-deploy image pruning. Preserve existing authorization, migration and readiness checks.

@@ -1,3 +1,7 @@
+## [2.2.0] - 2026-12-13 (candidate batch 64)
+
+- Register 39 independent metadata, template/reference/action and durable operations policies. Preserve original standalone admin/security role boundaries, rate limiting, CSRF, M2M execution, public health and job implementation. Dhole role migration and coordinated CI/staging required.
+
 ## [2.1.0] - 2026-12-12 (candidate batch 54)
 
 - Isolate 25 administration endpoints, including three legacy aliases, preserve OIDC, M2M, CSRF, rate limits and write safeguards.

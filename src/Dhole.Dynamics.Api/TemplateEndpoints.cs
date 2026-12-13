@@ -11,24 +11,24 @@ public static class TemplateEndpoints
     public static IEndpointRouteBuilder MapTemplateEndpoints(this IEndpointRouteBuilder app)
     {
         var admin=app.MapGroup("/api/admin/v1/connections/{code}")
-            .WithGroupName("admin-v1").RequireAuthorization("Admin")
+            .WithGroupName("admin-v1")
             .RequireRateLimiting("AdminRate").RequireCsrfForWrites();
-        admin.MapGet("/templates",List);
-        admin.MapGet("/templates/{name}",Detail);
-        admin.MapPost("/templates/{name}/versions",Create);
-        admin.MapPost("/templates/{name}/versions/{version:int}/preview",Preview);
-        admin.MapPut("/templates/{name}/active",Activate);
-        admin.MapGet("/templates/{name}/export",Export);
-        admin.MapPost("/templates/import",Import);
-        admin.MapGet("/references/{space}/{entity}/{internalId}",GetReference);
+        admin.MapGet("/templates",List).RequireAuthorization("dhole.dynamics.templates.view");
+        admin.MapGet("/templates/{name}",Detail).RequireAuthorization("dhole.dynamics.templates.view-detail");
+        admin.MapPost("/templates/{name}/versions",Create).RequireAuthorization("dhole.dynamics.templates.create-version");
+        admin.MapPost("/templates/{name}/versions/{version:int}/preview",Preview).RequireAuthorization("dhole.dynamics.templates.preview-version");
+        admin.MapPut("/templates/{name}/active",Activate).RequireAuthorization("dhole.dynamics.templates.activate");
+        admin.MapGet("/templates/{name}/export",Export).RequireAuthorization("dhole.dynamics.templates.export");
+        admin.MapPost("/templates/import",Import).RequireAuthorization("dhole.dynamics.templates.import");
+        admin.MapGet("/references/{space}/{entity}/{internalId}",GetReference).RequireAuthorization("dhole.dynamics.references.view");
 
         var security=app.MapGroup("/api/admin/v1/connections/{code}")
-            .WithGroupName("admin-v1").RequireAuthorization("SecurityAdmin")
+            .WithGroupName("admin-v1")
             .RequireRateLimiting("AdminRate").RequireCsrfForWrites();
-        security.MapPut("/references",SetReference);
-        security.MapGet("/allowed-actions",ListActions);
-        security.MapPost("/allowed-actions",SaveAction);
-        security.MapPut("/allowed-actions/{entity}/{name}/enabled",EnableAction);
+        security.MapPut("/references",SetReference).RequireAuthorization("dhole.dynamics.references.upsert");
+        security.MapGet("/allowed-actions",ListActions).RequireAuthorization("dhole.dynamics.allowed-actions.view");
+        security.MapPost("/allowed-actions",SaveAction).RequireAuthorization("dhole.dynamics.allowed-actions.upsert");
+        security.MapPut("/allowed-actions/{entity}/{name}/enabled",EnableAction).RequireAuthorization("dhole.dynamics.allowed-actions.set-enabled");
 
         app.MapPost("/api/v1/templates/{name}/execute",Execute)
             .WithGroupName("v1").RequireAuthorization("M2M");

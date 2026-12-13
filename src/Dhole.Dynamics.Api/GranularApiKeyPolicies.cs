@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
@@ -47,6 +48,22 @@ public static class GranularApiKeyPolicies
             : TemplateApiKeyRepository.TryParseSecret(token, out id);
         if (!valid || id == Guid.Empty)
             return false;
+
+        // Compose passes this authoritative environment value. No fallback on malformed JSON.
+        if (configuration["DYNAMICS_API_KEY_ENDPOINT_GRANTS_JSON"] is { Length: > 0 } json)
+        {
+            try
+            {
+                using var doc = JsonDocument.Parse(json);
+                if (doc.RootElement.ValueKind != JsonValueKind.Object)
+                    return false;
+                var matches = doc.RootElement.EnumerateObject().Where(p => p.NameEquals(scope)).ToArray();
+                return matches.Length == 1 && matches[0].Value.ValueKind == JsonValueKind.Array &&
+                    matches[0].Value.EnumerateArray().Any(entry => entry.ValueKind == JsonValueKind.String &&
+                        Guid.TryParseExact(entry.GetString(), "D", out var allowed) && allowed == id);
+            }
+            catch (JsonException) { return false; }
+        }
 
         // Explicit UUID entries only. No wildcard, role, inherited grant or default allow.
         return configuration.GetSection("ApiKeyEndpointGrants:" + scope)

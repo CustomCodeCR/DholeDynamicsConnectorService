@@ -35,4 +35,20 @@ public sealed class GranularApiKeyPoliciesTests
             Assert.False(GranularApiKeyPolicies.Allows(config, scope, wrongFamily));
         }
     }
+    [Fact]
+    public void JsonConfigurationIsAuthoritativeAndMalformedValuesFailClosed()
+    {
+        var id = Guid.NewGuid();
+        var scope = GranularApiKeyPolicies.QuoteLines;
+        var token = "dkw1_" + id.ToString("N") + "_" + new string('A', 43);
+        var json = System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, string[]> { [scope] = new[] { id.ToString("D") } });
+        var values = new Dictionary<string, string?> {
+            ["DYNAMICS_API_KEY_ENDPOINT_GRANTS_JSON"] = json,
+            ["ApiKeyEndpointGrants:" + GranularApiKeyPolicies.QuoteTotal + ":0"] = id.ToString("D")
+        };
+        Assert.True(GranularApiKeyPolicies.Allows(new ConfigurationBuilder().AddInMemoryCollection(values).Build(), scope, token));
+        Assert.False(GranularApiKeyPolicies.Allows(new ConfigurationBuilder().AddInMemoryCollection(values).Build(), GranularApiKeyPolicies.QuoteTotal, token));
+        values["DYNAMICS_API_KEY_ENDPOINT_GRANTS_JSON"] = "{invalid";
+        Assert.False(GranularApiKeyPolicies.Allows(new ConfigurationBuilder().AddInMemoryCollection(values).Build(), GranularApiKeyPolicies.QuoteTotal, token));
+    }
 }

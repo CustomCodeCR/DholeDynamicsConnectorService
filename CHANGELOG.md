@@ -1,6 +1,6 @@
 ## [4.0.0] - 2026-12-13 (breaking candidate batch 75)
 
-- Require eleven independent API-key endpoint grants, keyed by explicit UUID in environment configuration. Preserve DB secret authentication, template constraints, rate limiting, quotas, idempotency and write protections. Missing grants fail closed. Provision existing keys and verify CI and coordinated staging before integration; no production deployment.
+- Require eleven independent API-key endpoint grants, keyed by explicit UUID in environment configuration. Preserve DB secret authentication, template constraints, rate limiting, quotas, idempotency and write protections. Missing grants fail closed. Pass an authoritative JSON grant map through both Compose files. Provision existing keys and verify CI and coordinated staging before integration; no production deployment.
 
 ## [3.0.0] - 2026-12-13 (breaking candidate batch 73)
 

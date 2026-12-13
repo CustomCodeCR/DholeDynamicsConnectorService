@@ -1,3 +1,7 @@
+## [5.0.1] - 2026-12-13 (candidate security correction)
+
+- Update standalone administrative UI to 1.2.1 and Vue I18n 11.4.25, with aligned Intlify packages and lockfile integrity corroborated across two public pnpm lockfiles. Preserve production audit gate; frozen install, tests, build and audit must pass in CI. No authorization changes.
+
 ## [5.0.0] - 2026-12-13 (breaking candidate batch 77)
 
 - Require distinct OAuth application roles on the two template-based Dhole quote routes. Preserve M2M authentication, connection and field grants, confirmation, stable idempotency and uncertain-write reconciliation. Existing clients require exact new roles before rollout. No production deployment.

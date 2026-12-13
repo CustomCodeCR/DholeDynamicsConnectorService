@@ -26,6 +26,8 @@ public static class GranularMachinePolicies
         "dhole.dynamics.m2m.write-operations.view-own",
         "dhole.dynamics.m2m.sync.view-changes",
         "dhole.dynamics.m2m.templates.execute",
+        "dhole.dynamics.m2m.dhole-quotes.submit",
+        "dhole.dynamics.m2m.dhole-quotes.view-link",
     });
 
     public static void Register(AuthorizationOptions options)

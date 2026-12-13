@@ -14,7 +14,7 @@ public sealed class GranularMachinePoliciesTests
     public void EveryEndpointHasIndependentMachinePolicy()
     {
         var scopes = GranularMachinePolicies.Scopes;
-        Assert.Equal(18, scopes.Count);
+        Assert.Equal(20, scopes.Count);
         Assert.Equal(scopes.Count, scopes.Distinct(StringComparer.Ordinal).Count());
         var options = new AuthorizationOptions();
         GranularMachinePolicies.Register(options);

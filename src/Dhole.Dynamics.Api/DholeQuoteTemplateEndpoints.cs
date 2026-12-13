@@ -14,8 +14,8 @@ public static class DholeQuoteTemplateEndpoints
     {
         var route = app.MapGroup("/api/v1/dhole/quotes").WithGroupName("v1")
             .RequireAuthorization("M2M");
-        route.MapPost("", Submit);
-        route.MapGet("/links/{rateId:guid}", Find);
+        route.MapPost("", Submit).RequireAuthorization("dhole.dynamics.m2m.dhole-quotes.submit");
+        route.MapGet("/links/{rateId:guid}", Find).RequireAuthorization("dhole.dynamics.m2m.dhole-quotes.view-link");
 
         var admin=app.MapGroup("/api/admin/v1/connections/{code}/dhole/quotes")
             .WithGroupName("admin-v1")

@@ -21,6 +21,12 @@ builder.Services.AddExceptionHandler<SafeExceptionHandler>();
 builder.Services.AddOpenApi("v1");
 builder.Services.AddOpenApi("admin-v1");
 
+// The dedicated worker uses the API image, but only enabled jobs are monitored.
+Dhole.WorkerHealth.WorkerReadiness.Install(builder.Services, "dynamics-connector-workers");
+if (builder.Configuration.GetValue("Jobs:Enabled", false))
+    Dhole.WorkerHealth.WorkerReadiness.Require("durable-jobs", 180);
+if (DynamicsRealtimeJobEvent.IsEnabled(builder.Configuration))
+    Dhole.WorkerHealth.WorkerReadiness.Require("realtime-outbox", 120);
 var app = builder.Build();
 app.UseExceptionHandler();
 app.UseMiddleware<CorrelationMiddleware>();

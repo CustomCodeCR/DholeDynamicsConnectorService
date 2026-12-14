@@ -20,6 +20,7 @@ public sealed class DynamicsRealtimeOutboxPublisher(
         var redisConnection = config["Realtime:RedisConnectionString"];
         if (string.IsNullOrWhiteSpace(redisConnection))
         {
+            Dhole.WorkerHealth.WorkerReadiness.Record("realtime-outbox", false);
             logger.LogError("Dynamics realtime publisher is disabled: Redis connection not configured.");
             return;
         }
@@ -33,6 +34,7 @@ public sealed class DynamicsRealtimeOutboxPublisher(
             catch (OperationCanceledException) when (ct.IsCancellationRequested) { break; }
             catch (Exception exception)
             {
+                Dhole.WorkerHealth.WorkerReadiness.Record("realtime-outbox", false);
                 logger.LogWarning("Dynamics realtime publisher retry: {FailureType}",
                     exception.GetType().Name);
                 await Task.Delay(TimeSpan.FromSeconds(5), ct);
@@ -76,6 +78,7 @@ public sealed class DynamicsRealtimeOutboxPublisher(
                 await done.ExecuteNonQueryAsync(ct);
             }
             await tx.CommitAsync(ct);
+            Dhole.WorkerHealth.WorkerReadiness.Record("realtime-outbox", redis.Multiplexer.IsConnected);
             if (pending.Count == 0)
                 await Task.Delay(TimeSpan.FromSeconds(3), ct);
         }

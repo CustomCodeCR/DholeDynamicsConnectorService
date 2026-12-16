@@ -1,3 +1,7 @@
+## [5.0.6] - 2026-12-16
+
+- Restore the configured Pricing QUO integration's exact endpoint capabilities in the environment-matched deployment; retain secret hashing, key lifetime, template binding, write authorization and idempotency. Verify read-only authenticated schema and production write readiness after deployment. CI and staging pending.
+
 ## [5.0.5] - 2026-12-15
 
 - Align component and native build metadata with coordinated Dhole 7.9.5 recovery; preserve existing application behavior and require CI/staging before production promotion.

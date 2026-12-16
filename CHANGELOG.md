@@ -1,3 +1,7 @@
+## [5.0.5] - 2026-12-15
+
+- Align component and native build metadata with coordinated Dhole 7.9.5 recovery; preserve existing application behavior and require CI/staging before production promotion.
+
 ## [5.0.4] - 2026-12-14
 
 - Report functional readiness from enabled durable-job queue scans, lease renewals and realtime outbox cycles. Keep all Jobs/Dataverse write gates and opt-in scheduling unchanged; disabled jobs do not become falsely healthy. CI/staging pending.

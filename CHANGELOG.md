@@ -1,3 +1,7 @@
+## [5.0.7] - 2026-12-16
+
+- Verify Pricing QUO schema and write readiness over the environment-local Gateway; retain key authentication and write gates, retry transient failures only, and log safe HTTP status and stage. CI/staging pending.
+
 ## [5.0.6] - 2026-12-16
 
 - Restore the configured Pricing QUO integration's exact endpoint capabilities in the environment-matched deployment; retain secret hashing, key lifetime, template binding, write authorization and idempotency. Verify read-only authenticated schema and production write readiness after deployment. CI and staging pending.

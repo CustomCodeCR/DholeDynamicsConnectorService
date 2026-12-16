@@ -10,6 +10,11 @@ permissions:
   contents: read
 
 jobs:
+  readiness-script:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s scripts -p 'test_*pricing_quote*.py'
   dotnet:
     runs-on: ubuntu-latest
     steps:

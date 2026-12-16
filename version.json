@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "ecosystem": "Dhole",
   "component": "DholeDynamicsConnectorService",
-  "version": "5.0.6",
-  "ecosystemVersion": "7.9.16",
-  "releaseId": "DH-20261216-DYNAMICS-PRICING-QUOTE-GRANTS-7916",
+  "version": "5.0.7",
+  "ecosystemVersion": "7.9.18",
+  "releaseId": "DH-20261216-DYNAMICS-QUO-READINESS-7918",
   "releaseStatus": "candidate-ci-staging-pending",
-  "businessReleaseId": "DH-20261216-DYNAMICS-PRICING-QUOTE-GRANTS-7916"
+  "businessReleaseId": "DH-20261216-DYNAMICS-QUO-READINESS-7918"
 }

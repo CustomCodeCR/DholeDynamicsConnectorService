@@ -190,6 +190,13 @@ jobs:
             echo "DYNAMICS_DEPLOY_TAG=$tag"
             echo "DYNAMICS_DHOLE_PROJECT=$mainproject"
           } >> "$GITHUB_ENV"
+          # Restore only the explicitly configured Pricing QUO key's granular capabilities.
+          # Existing grants are preserved; no raw key, database change or write approval is created.
+          python3 -m unittest discover -s scripts -p test_prepare_pricing_quote_grants.py
+          grants="$(python3 scripts/prepare_pricing_quote_grants.py "$envfile")"
+          export DYNAMICS_API_KEY_ENDPOINT_GRANTS_JSON="$grants"
+          printf 'DYNAMICS_API_KEY_ENDPOINT_GRANTS_JSON=%s\n' "$grants" >> "$GITHUB_ENV"
+          unset grants
           docker compose --env-file "$envfile" \
             -f .dhole-system/deploy/docker-compose.dynamics.yml -p "$project" config -q
           if [[ "$TARGET" == production ]]; then
@@ -310,6 +317,7 @@ jobs:
             http://api-gateway:8080/api/dynamics-connector/quotes/00000000-0000-0000-0000-000000000001)"
           [[ "$machine" == 401 ]] || { echo "Anonymous M2M was not denied: HTTP $machine" >&2; exit 1; }
           echo "Dhole Gateway Dynamics routing and anonymous access protections validated."
+          python3 scripts/check_pricing_quote_readiness.py "$DYNAMICS_DEPLOY_ENV" "$TARGET"
       - name: Record 300 second deployment SLO
         if: always()
         continue-on-error: true

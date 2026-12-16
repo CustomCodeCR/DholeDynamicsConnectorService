@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 using Dhole.Dynamics.Contracts;
 using Dhole.Dynamics.Infrastructure;
@@ -15,16 +16,15 @@ public static class TemplateApiKeyEndpoints
     {
         var admin=app.MapGroup("/api/admin/v1/connections/{code}/crud-keys")
             .WithGroupName("admin-v1")
-            .RequireAuthorization("SecurityAdmin")
             .RequireRateLimiting("AdminRate").RequireCsrfForWrites();
-        admin.MapGet("",List);
-        admin.MapPost("",Issue);
-        admin.MapPut("/{id:guid}/rebind",Rebind);
-        admin.MapDelete("/{id:guid}",Revoke);
+        admin.MapGet("",List).RequireAuthorization("dhole.dynamics.crud-keys.view");
+        admin.MapPost("",Issue).RequireAuthorization("dhole.dynamics.crud-keys.create");
+        admin.MapPut("/{id:guid}/rebind",Rebind).RequireAuthorization("dhole.dynamics.crud-keys.rebind");
+        admin.MapDelete("/{id:guid}",Revoke).RequireAuthorization("dhole.dynamics.crud-keys.revoke");
         app.MapPost("/api/v1/keyed/templates/{name}/execute",Execute)
-            .WithGroupName("v1").AllowAnonymous().RequireRateLimiting("AdminRate");
+            .WithGroupName("v1").AllowAnonymous().RequireRateLimiting("AdminRate").RequireKeyCapability(GranularApiKeyPolicies.TemplateExecute);
         app.MapGet("/api/v1/keyed/templates/{name}/schema",Schema)
-            .WithGroupName("v1").AllowAnonymous().RequireRateLimiting("AdminRate");
+            .WithGroupName("v1").AllowAnonymous().RequireRateLimiting("AdminRate").RequireKeyCapability(GranularApiKeyPolicies.TemplateSchema);
         return app;
     }
 
@@ -39,12 +39,21 @@ public static class TemplateApiKeyEndpoints
         ClaimsPrincipal actor,HttpContext context,CancellationToken ct) =>
         Guard(context,async()=>
         {
+            // Special issuance invokes the same privileged grant operation as the explicit endpoint.
+            // Check before creating any key, even when the template is later found not to be CREATE.
+            if (code == "principal" && request.TemplateName == "crear_oferta" &&
+                string.Equals(request.Label, "Dhole_System", StringComparison.OrdinalIgnoreCase))
+            {
+                var authorization = context.RequestServices.GetRequiredService<IAuthorizationService>();
+                if (!(await authorization.AuthorizeAsync(actor, null, "dhole.dynamics.quote-total-grants.create")).Succeeded)
+                    return ApiProblems.Create(context,403,"quote_total_grant_scope_required","Quote total grant permission required.");
+            }
             var issued = await keys.IssueAsync(code,request,ScopeSecurity.ActorId(actor),ct);
             if (code == "principal" && request.TemplateName == "crear_oferta" &&
                 request.Label.Equals("Dhole_System",StringComparison.OrdinalIgnoreCase) &&
                 issued.Key.Operation == "create" && issued.Key.EntityName == "quote")
             {
-                // Key issuance already requires SecurityAdmin. Provision the
+                // Key issuance and the independent quote-total grant are authorized. Provision the
                 // same narrow, audited grants that this administrator could
                 // formerly apply by pressing a second button. Do not enable
                 // them from an unauthenticated keyed Pricing request.

@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Dhole.Dynamics.Contracts;
 using Microsoft.AspNetCore.RateLimiting;
+using Npgsql;
 
 namespace Dhole.Dynamics.Api;
 
@@ -10,25 +11,54 @@ public static class DurableJobEndpoints
     public static IEndpointRouteBuilder MapDurableJobEndpoints(this IEndpointRouteBuilder app)
     {
         var read=app.MapGroup("/api/admin/v1/operations")
-            .RequireAuthorization("Admin").RequireRateLimiting("AdminRate")
+            .RequireRateLimiting("AdminRate")
             .WithGroupName("admin-v1");
-        read.MapGet("/jobs",Jobs);
-        read.MapGet("/jobs/{id:guid}",JobDetail);
-        read.MapGet("/sync/{code}",SyncConfigs);
-        read.MapGet("/sync/{code}/checkpoints",Checkpoints);
-        read.MapGet("/stats",Stats);
-        read.MapGet("/alerts",Alerts);
+        read.MapGet("/jobs",Jobs).RequireAuthorization("dhole.dynamics.jobs.view");
+        read.MapGet("/jobs/{id:guid}",JobDetail).RequireAuthorization("dhole.dynamics.jobs.view-detail");
+        // F6.10: minimal authoritative status for REST reconciliation.
+        // Never expose Dataverse record data, job resource_key, dedupe key,
+        // actor, lease owner, payloads, credentials or connection identifiers.
+        // Retain Admin + SecurityAdmin policy for all realtime job snapshots.
+        read.MapGet("/realtime/jobs/{id:guid}", async (
+            Guid id, NpgsqlDataSource data, CancellationToken ct) =>
+        {
+            if (id == Guid.Empty) return Results.NotFound();
+            await using var db = await data.OpenConnectionAsync(ct);
+            await using var cmd = new NpgsqlCommand("""
+                SELECT id, status, attempts, max_attempts, available_at,
+                       page_count, created_at
+                FROM dynamics.job_queue WHERE id=@id
+                """, db);
+            cmd.Parameters.AddWithValue("id", id);
+            await using var reader = await cmd.ExecuteReaderAsync(ct);
+            if (!await reader.ReadAsync(ct)) return Results.NotFound();
+            return Results.Ok(new
+            {
+                Id = reader.GetGuid(0),
+                Status = reader.GetString(1),
+                Attempts = reader.GetInt32(2),
+                MaxAttempts = reader.GetInt32(3),
+                AvailableAt = reader.GetFieldValue<DateTimeOffset>(4),
+                PageCount = reader.GetInt32(5),
+                CreatedAt = reader.GetFieldValue<DateTimeOffset>(6)
+            });
+        }).RequireAuthorization("dhole.dynamics.jobs.view-realtime");
+
+        read.MapGet("/sync/{code}",SyncConfigs).RequireAuthorization("dhole.dynamics.sync.view");
+        read.MapGet("/sync/{code}/checkpoints",Checkpoints).RequireAuthorization("dhole.dynamics.sync.view-checkpoints");
+        read.MapGet("/stats",Stats).RequireAuthorization("dhole.dynamics.jobs.view-stats");
+        read.MapGet("/alerts",Alerts).RequireAuthorization("dhole.dynamics.job-alerts.view");
 
         var write=app.MapGroup("/api/admin/v1/operations")
-            .RequireAuthorization("SecurityAdmin").RequireRateLimiting("AdminRate")
+            .RequireRateLimiting("AdminRate")
             .RequireCsrfForWrites().WithGroupName("admin-v1");
-        write.MapPost("/jobs/{code}",Enqueue);
-        write.MapPost("/jobs/{code}/{id:guid}/replay",Replay);
-        write.MapPut("/sync/{code}",ConfigureSync);
-        write.MapPut("/retention",SetRetention);
-        write.MapPost("/alerts/{id:guid}/ack",Ack);
-        read.MapGet("/retention",Retention);
-        read.MapGet("/audit/export",ExportAudit).RequireAuthorization("SecurityAdmin");
+        write.MapPost("/jobs/{code}",Enqueue).RequireAuthorization("dhole.dynamics.jobs.enqueue");
+        write.MapPost("/jobs/{code}/{id:guid}/replay",Replay).RequireAuthorization("dhole.dynamics.jobs.replay");
+        write.MapPut("/sync/{code}",ConfigureSync).RequireAuthorization("dhole.dynamics.sync.edit");
+        write.MapPut("/retention",SetRetention).RequireAuthorization("dhole.dynamics.job-retention.edit");
+        write.MapPost("/alerts/{id:guid}/ack",Ack).RequireAuthorization("dhole.dynamics.job-alerts.acknowledge");
+        read.MapGet("/retention",Retention).RequireAuthorization("dhole.dynamics.job-retention.view");
+        read.MapGet("/audit/export",ExportAudit).RequireAuthorization("dhole.dynamics.job-audit.export");
 
         app.MapGet("/health/jobs",async (DurableJobRepository queue,IConfiguration settings,CancellationToken ct)=>
         {

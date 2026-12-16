@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "ecosystem": "Dhole",
   "component": "DholeDynamicsConnectorService",
-  "version": "1.5.3",
-  "ecosystemVersion": "1.162.5",
-  "releaseId": "DH-20261201-DEPLOY-OPTIMIZATION-MASTER",
-  "businessReleaseId": "DH-20261201-DEPLOY-OPTIMIZATION-MASTER",
-  "releaseStatus": "master-candidate-ci-staging-pending"
+  "version": "5.0.4",
+  "ecosystemVersion": "7.0.31",
+  "releaseId": "DH-20261212-GRANULAR-SCOPES-4000",
+  "releaseStatus": "candidate-partial-ci-staging-pending",
+  "businessReleaseId": "DH-20261212-GRANULAR-SCOPES-4000"
 }

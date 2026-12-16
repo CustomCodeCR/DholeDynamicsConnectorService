@@ -10,11 +10,11 @@ public static class EventAutomationEndpoints
     {
         var routes=app.MapGroup("/api/admin/v1/connections/{code}/event-automations")
             .WithGroupName("admin-v1")
-            .RequireAuthorization("SecurityAdmin")
+            
             .RequireRateLimiting("AdminRate").RequireCsrfForWrites();
-        routes.MapGet("",List);
-        routes.MapPost("",Save);
-        routes.MapGet("/pricing-fields",()=>Results.Ok(EventAutomationRepository.PricingFields));
+        routes.MapGet("",List).RequireAuthorization("dhole.dynamics.event-automations.view");
+        routes.MapPost("",Save).RequireAuthorization("dhole.dynamics.event-automations.upsert");
+        routes.MapGet("/pricing-fields",()=>Results.Ok(EventAutomationRepository.PricingFields)).RequireAuthorization("dhole.dynamics.event-automations.view-pricing-fields");
         return app;
     }
 

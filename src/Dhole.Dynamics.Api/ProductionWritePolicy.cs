@@ -13,12 +13,19 @@ public sealed class ProductionWritePolicy
     public bool IsProduction { get; }
     public bool WritesApproved { get; }
     public bool DeletesApproved { get; }
+    public bool QuoteWritesApproved { get; }
+    private const string QuoteWithTotalPath =
+        "/api/v1/keyed/templates/crear_oferta/execute-with-total";
 
-    public ProductionWritePolicy(bool production, bool writeApproval, bool deleteApproval)
+    public ProductionWritePolicy(bool production, bool writeApproval, bool deleteApproval,
+        bool quoteWriteApproval = false)
     {
         IsProduction=production;
         WritesApproved=!production || writeApproval;
         DeletesApproved=!production || (writeApproval && deleteApproval);
+        // The separate approval only allows Dhole's pre-existing, fixed
+        // crear_oferta + quotedetail route. It NEVER opens generic CRUD writes.
+        QuoteWritesApproved=!production || writeApproval || quoteWriteApproval;
     }
 
     public static ProductionWritePolicy FromConfiguration(IConfiguration configuration,IHostEnvironment environment)
@@ -30,7 +37,9 @@ public sealed class ProductionWritePolicy
             ValidReference(configuration["ProductionWrites:ApprovalReference"]);
         var deletes=configuration["ProductionWrites:DeletesApproved"]=="YES" &&
             ValidReference(configuration["ProductionWrites:DeletesApprovalReference"]);
-        return new(environment.IsProduction(),writes,deletes);
+        var quotes=configuration["ProductionQuotes:Approved"]=="YES" &&
+            ValidReference(configuration["ProductionQuotes:ApprovalReference"]);
+        return new(environment.IsProduction(),writes,deletes,quotes);
     }
 
     public void Demand(string operation)
@@ -39,6 +48,12 @@ public sealed class ProductionWritePolicy
         if(!WritesApproved)throw new ReadRejected(403,"production_writes_not_approved");
         if(operation is "delete" or "action" && !DeletesApproved)
             throw new ReadRejected(403,"production_deletes_not_approved");
+    }
+
+    public void DemandPricingQuote()
+    {
+        if(!QuoteWritesApproved)
+            throw new ReadRejected(403,"production_quote_writes_not_approved");
     }
 
     public bool IsBlocked(HttpRequest request)
@@ -64,6 +79,10 @@ public sealed class ProductionWritePolicy
              (path.StartsWithSegments("/api/v1/keyed/saved-queries") &&
                 path.Value?.EndsWith("/execute",StringComparison.Ordinal)==true)))
             return false;
+        // A separately approved quote operation is limited to this exact POST.
+        // Generic Dataverse mutations remain gated by ProductionWrites approval.
+        if (string.Equals(path.Value, QuoteWithTotalPath, StringComparison.Ordinal))
+            return !HttpMethods.IsPost(request.Method) || !QuoteWritesApproved;
         if(path.StartsWithSegments("/api/v1"))
             return !WritesApproved || (HttpMethods.IsDelete(request.Method) && !DeletesApproved);
         if(path.StartsWithSegments("/api/dynamics/quotes"))
@@ -81,8 +100,12 @@ public sealed class ProductionWriteGateMiddleware(RequestDelegate next)
     {
         if(policy.IsBlocked(http.Request))
         {
-            var code=HttpMethods.IsDelete(http.Request.Method) && policy.WritesApproved
-                ? "production_deletes_not_approved":"production_writes_not_approved";
+            var quoteRoute=HttpMethods.IsPost(http.Request.Method) &&
+                http.Request.Path.Value=="/api/v1/keyed/templates/crear_oferta/execute-with-total";
+            var code=quoteRoute && !policy.QuoteWritesApproved
+                ? "production_quote_writes_not_approved"
+                : HttpMethods.IsDelete(http.Request.Method) && policy.WritesApproved
+                    ? "production_deletes_not_approved":"production_writes_not_approved";
             await ApiProblems.Create(http,403,code,"Production operation requires approved change control.")
                 .ExecuteAsync(http);
             return;

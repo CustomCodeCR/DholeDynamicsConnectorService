@@ -33,6 +33,7 @@ public sealed class DurableJobWorker(IServiceScopeFactory scopes,IConfiguration 
                     lastMaintenance=DateTimeOffset.UtcNow;
                 }
                 var claim=await queue.ClaimAsync(worker,ct,metadataOnly);
+                Dhole.WorkerHealth.WorkerReadiness.Record("durable-jobs", true);
                 if(claim is null)
                 {
                     await Task.Delay(TimeSpan.FromSeconds(3),ct);
@@ -51,6 +52,7 @@ public sealed class DurableJobWorker(IServiceScopeFactory scopes,IConfiguration 
             catch(Exception ex)
             {
                 // Never include provider messages, request payloads, tokens, full URL or SQL query.
+                Dhole.WorkerHealth.WorkerReadiness.Record("durable-jobs", false);
                 log.LogWarning("Job worker cycle failed: {Kind}",ex.GetType().Name);
                 try{await Task.Delay(TimeSpan.FromSeconds(5),ct);}
                 catch(OperationCanceledException){break;}
@@ -66,7 +68,9 @@ public sealed class DurableJobWorker(IServiceScopeFactory scopes,IConfiguration 
             while(!operation.IsCancellationRequested && !stop.IsCancellationRequested)
             {
                 await Task.Delay(TimeSpan.FromSeconds(25),operation.Token);
-                if(!await jobs.RenewAsync(claim,operation.Token))
+                var renewed = await jobs.RenewAsync(claim,operation.Token);
+                Dhole.WorkerHealth.WorkerReadiness.Record("durable-jobs", renewed);
+                if(!renewed)
                 {
                     operation.Cancel();
                     break;

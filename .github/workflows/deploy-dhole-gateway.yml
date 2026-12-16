@@ -107,6 +107,7 @@ jobs:
           persist-credentials: false
 
       - name: Load environment-matched DholeSystem topology
+        timeout-minutes: 1
         shell: bash
         env:
           TARGET: ${{ github.event_name == 'push' && (github.ref_name == 'master' && 'production' || 'staging') || inputs.target }}

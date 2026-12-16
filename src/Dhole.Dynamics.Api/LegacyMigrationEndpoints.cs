@@ -10,12 +10,12 @@ public static class LegacyMigrationEndpoints
     public static IEndpointRouteBuilder MapLegacyMigrationEndpoints(this IEndpointRouteBuilder app)
     {
         var admin = app.MapGroup("/api/admin/v1/connections/{code}/legacy-migration")
-            .WithGroupName("admin-v1").RequireAuthorization("Admin")
+            .WithGroupName("admin-v1")
             .RequireRateLimiting("AdminRate").RequireCsrfForWrites();
-        admin.MapGet("/inventory", Inventory);
-        admin.MapGet("/preview", Preview);
-        admin.MapGet("/history", History);
-        admin.MapPost("/import", Import).RequireAuthorization("SecurityAdmin");
+        admin.MapGet("/inventory", Inventory).RequireAuthorization("dhole.dynamics.legacy-migration.view-inventory");
+        admin.MapGet("/preview", Preview).RequireAuthorization("dhole.dynamics.legacy-migration.view-preview");
+        admin.MapGet("/history", History).RequireAuthorization("dhole.dynamics.legacy-migration.view-history");
+        admin.MapPost("/import", Import).RequireAuthorization("dhole.dynamics.legacy-migration.import");
         return app;
     }
 

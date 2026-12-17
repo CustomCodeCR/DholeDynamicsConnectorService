@@ -435,6 +435,8 @@ public sealed class TemplateOrchestrator(TemplateRepository templates,ExternalRe
                     r.ReferencingEntity==policy.Table.LogicalName);
                 if(rel?.ReferencedEntity is not string target)
                     throw new ReadRejected(403,"lookup_relation_not_approved");
+                if (IsIdtraRelationship(target, rel.ReferencingAttribute ?? ""))
+                    name = DynamicsIdtraNormalizer.Normalize(name);
                 var lookupPolicy=await readerAccess.ResolveAsync(policy.Connection.Code,target,token);
                 var candidates=ResolveLookupNameFields(
                     target,rel.ReferencingAttribute??"",field);

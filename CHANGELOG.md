@@ -1,3 +1,8 @@
+## [5.0.8] - 2026-12-17
+
+- Normalize IDTRA incident name lookup before Dataverse resolution in the shared template pipeline.
+- Candidate only: CI, real payload, authenticated staging, reconciliation and production authorization pending.
+
 ## [5.0.7] - 2026-12-16
 
 - Verify Pricing QUO schema and write readiness over the environment-local Gateway; retain key authentication and write gates, retry transient failures only, and log safe HTTP status and stage. CI/staging pending.

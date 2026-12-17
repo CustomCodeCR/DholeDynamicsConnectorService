@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "ecosystem": "Dhole",
   "component": "DholeDynamicsConnectorService",
-  "version": "5.0.7",
-  "ecosystemVersion": "7.9.18",
-  "releaseId": "DH-20261216-DYNAMICS-QUO-READINESS-7918",
+  "version": "5.0.8",
+  "ecosystemVersion": "7.12.1",
+  "releaseId": "DH-20261217-DYNAMICS-IDTRA-AUTHORITY-7121",
   "releaseStatus": "candidate-ci-staging-pending",
-  "businessReleaseId": "DH-20261216-DYNAMICS-QUO-READINESS-7918"
+  "businessReleaseId": "DH-20261217-DYNAMICS-IDTRA-AUTHORITY-7121"
 }
